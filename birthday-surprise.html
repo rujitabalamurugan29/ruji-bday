@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>21 Reasons I Love You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500&family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#faf5ee;
+    --cream-deep:#f2e9dc;
+    --blush:#f0d9d4;
+    --rose:#c98a83;
+    --rose-deep:#a8635c;
+    --lavender:#e6dde8;
+    --ink:#4a3b38;
+    --ink-soft:#7c6864;
+    --gold:#c9a876;
+    --paper:#fffcf8;
+    --shadow: 0 20px 60px rgba(122, 88, 78, 0.15);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html,body{
+    width:100%;
+    overflow-x:hidden;
+    background:var(--cream);
+    font-family:'DM Sans', sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3,.serif{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:500;
+    letter-spacing:0.01em;
+  }
+
+  .script{
+    font-family:'Dancing Script', cursive;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ---------- background canvas for particles ---------- */
+  #particle-field{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:1;
+    overflow:hidden;
+  }
+  .particle{
+    position:absolute;
+    opacity:0;
+    animation: floatUp linear infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.55; }
+    90%{ opacity:0.4; }
+    100%{ transform: translateY(-110vh) translateX(var(--drift,20px)) rotate(45deg); opacity:0; }
+  }
+
+  /* ---------- app shell ---------- */
+  #app{
+    position:relative;
+    z-index:2;
+    min-height:100vh;
+    width:100%;
+  }
+
+  .screen{
+    min-height:100vh;
+    width:100%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+    padding:8vh 6vw;
+    position:relative;
+  }
+  .screen.active{
+    display:flex;
+    animation: screenIn 900ms ease both;
+  }
+  @keyframes screenIn{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ---------- Opening screen ---------- */
+  #screen-opening{
+    background:
+      radial-gradient(circle at 20% 20%, var(--blush) 0%, transparent 45%),
+      radial-gradient(circle at 80% 75%, var(--lavender) 0%, transparent 45%),
+      var(--cream);
+  }
+  .eyebrow-heart{
+    font-size:1.8rem;
+    margin-bottom:1.2rem;
+    animation: pulseHeart 2.6s ease-in-out infinite;
+  }
+  @keyframes pulseHeart{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.12); }
+  }
+  .title-main{
+    font-size: clamp(2.4rem, 7vw, 4.2rem);
+    color:var(--rose-deep);
+    line-height:1.1;
+    margin-bottom:1.4rem;
+  }
+  .subtitle-script{
+    font-family:'Dancing Script', cursive;
+    font-size: clamp(1.3rem, 4vw, 1.9rem);
+    color:var(--ink-soft);
+    margin-bottom:3rem;
+  }
+
+  .btn{
+    font-family:'DM Sans', sans-serif;
+    font-size:0.98rem;
+    letter-spacing:0.02em;
+    background:var(--rose-deep);
+    color:var(--paper);
+    border:none;
+    padding:1.05rem 2.4rem;
+    border-radius:100px;
+    cursor:pointer;
+    box-shadow: 0 10px 30px rgba(168,99,92,0.35);
+    transition: transform 240ms ease, box-shadow 240ms ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .btn:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(168,99,92,0.45);
+  }
+  .btn:active{ transform: translateY(0) scale(0.98); }
+  .btn.ghost{
+    background:transparent;
+    color:var(--rose-deep);
+    border:1.5px solid var(--rose);
+    box-shadow:none;
+  }
+  .btn.ghost:hover{
+    background:rgba(201,138,131,0.08);
+  }
+  .btn.small{
+    padding:0.7rem 1.6rem;
+    font-size:0.88rem;
+  }
+
+  /* ---------- Intro screen ---------- */
+  #screen-intro .intro-line{
+    font-size: clamp(1.3rem, 3.6vw, 1.8rem);
+    max-width:600px;
+    line-height:1.5;
+    margin-bottom:1.6rem;
+    opacity:0;
+  }
+  #screen-intro .intro-final{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size: clamp(1.5rem, 4.2vw, 2.1rem);
+    color:var(--rose-deep);
+    max-width:560px;
+    line-height:1.5;
+    margin-bottom:2.8rem;
+  }
+
+  /* ---------- Progress ---------- */
+  .progress-wrap{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:1.1rem 1rem 0.7rem;
+    pointer-events:none;
+  }
+  .progress-label{
+    font-size:0.82rem;
+    letter-spacing:0.03em;
+    color:var(--ink-soft);
+    margin-bottom:0.5rem;
+    font-family:'DM Sans', sans-serif;
+  }
+  .heart-track{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:5px;
+    max-width:90vw;
+  }
+  .heart-track span{
+    font-size:0.85rem;
+    color:var(--rose);
+    opacity:0.35;
+    transition: opacity 400ms ease, transform 400ms ease;
+  }
+  .heart-track span.filled{
+    opacity:1;
+    transform:scale(1.15);
+  }
+
+  /* ---------- Reason card screen ---------- */
+  #screen-reasons{
+    padding-top:14vh;
+  }
+  .reason-card{
+    background:var(--paper);
+    border-radius:28px;
+    padding: clamp(2rem, 6vw, 3.5rem) clamp(1.6rem, 6vw, 3.5rem);
+    max-width:560px;
+    width:100%;
+    box-shadow:var(--shadow);
+    position:relative;
+    animation: cardIn 620ms cubic-bezier(.2,.8,.2,1) both;
+    border:1px solid rgba(201,138,131,0.15);
+  }
+  @keyframes cardIn{
+    from{ opacity:0; transform: translateY(24px) scale(0.98); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .reason-number{
+    font-family:'Cormorant Garamond', serif;
+    font-size: clamp(3.2rem, 10vw, 4.6rem);
+    color:var(--rose);
+    line-height:1;
+    margin-bottom:0.6rem;
+    opacity:0.85;
+  }
+  .reason-title{
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    color:var(--rose-deep);
+    margin-bottom:1.1rem;
+    line-height:1.25;
+  }
+  .reason-text{
+    font-family:'DM Sans', sans-serif;
+    font-size: clamp(1rem, 2.4vw, 1.12rem);
+    line-height:1.7;
+    color:var(--ink);
+    max-width:44ch;
+    margin:0 auto;
+  }
+  .reason-decor{
+    position:absolute;
+    font-size:1.3rem;
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .reason-nav{
+    display:flex;
+    gap:1rem;
+    margin-top:2.6rem;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .placeholder-tag{
+    display:inline-block;
+    margin-top:1.1rem;
+    font-size:0.72rem;
+    letter-spacing:0.04em;
+    color:var(--rose-deep);
+    background:rgba(201,138,131,0.12);
+    padding:0.3rem 0.7rem;
+    border-radius:100px;
+  }
+
+  /* ---------- Reason 21 finale ---------- */
+  #screen-finale-intro .finale-line{
+    font-size: clamp(1.3rem, 3.8vw, 1.9rem);
+    max-width:600px;
+    line-height:1.5;
+    margin-bottom:1.4rem;
+  }
+  #screen-finale-intro .finale-italic{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size: clamp(1.3rem, 3.6vw, 1.7rem);
+    color:var(--ink-soft);
+    max-width:560px;
+    margin-bottom:2.6rem;
+  }
+
+  #screen-21{
+    background:
+      radial-gradient(circle at 15% 15%, var(--lavender) 0%, transparent 50%),
+      radial-gradient(circle at 85% 20%, var(--blush) 0%, transparent 50%),
+      radial-gradient(circle at 50% 90%, var(--gold) 0%, transparent 60%),
+      var(--cream-deep);
+    padding-top:10vh;
+    padding-bottom:8vh;
+  }
+  .num-21{
+    font-family:'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 20vw, 9rem);
+    color:var(--rose-deep);
+    line-height:1;
+    opacity:0;
+    animation: revealNum 1200ms ease 200ms forwards;
+    text-shadow: 0 0 40px rgba(201,168,118,0.35);
+  }
+  @keyframes revealNum{
+    0%{ opacity:0; transform: scale(0.7); letter-spacing:0.3em; }
+    100%{ opacity:1; transform: scale(1); letter-spacing:0.01em; }
+  }
+  .finale-title{
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    color:var(--ink);
+    max-width:620px;
+    margin:1.2rem 0 2.6rem;
+    opacity:0;
+    animation: fadeUp 900ms ease 1300ms forwards;
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(16px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .letter-card{
+    background:var(--paper);
+    border-radius:20px;
+    max-width:680px;
+    width:100%;
+    padding: clamp(2rem, 6vw, 3.8rem) clamp(1.6rem, 7vw, 4.2rem);
+    box-shadow: var(--shadow);
+    text-align:left;
+    opacity:0;
+    animation: letterIn 1100ms ease 2000ms forwards;
+    border:1px solid rgba(201,168,118,0.25);
+    position:relative;
+  }
+  @keyframes letterIn{
+    from{ opacity:0; transform: translateY(30px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .letter-salutation{
+    font-family:'Dancing Script', cursive;
+    font-size: clamp(1.6rem, 4.5vw, 2.1rem);
+    color:var(--rose-deep);
+    margin-bottom:1.4rem;
+  }
+  .letter-card p{
+    font-family:'Cormorant Garamond', serif;
+    font-size: clamp(1.08rem, 2.6vw, 1.28rem);
+    line-height:1.85;
+    color:var(--ink);
+    margin-bottom:1.3rem;
+  }
+  .letter-card p.emphasis{
+    font-family:'Dancing Script', cursive;
+    font-size: clamp(1.5rem, 4vw, 1.9rem);
+    color:var(--rose-deep);
+    text-align:center;
+    margin:1.8rem 0 0.4rem;
+  }
+  .letter-sign{
+    font-family:'Dancing Script', cursive;
+    font-size: clamp(1.4rem, 3.6vw, 1.7rem);
+    color:var(--rose-deep);
+    text-align:right;
+    margin-top:1.6rem;
+  }
+
+  .finale-cta{
+    margin-top:3rem;
+  }
+
+  /* ---------- after-letter / birthday / final ---------- */
+  .beat-line{
+    font-size: clamp(1.3rem, 3.8vw, 1.9rem);
+    max-width:600px;
+    line-height:1.5;
+    margin-bottom:1.6rem;
+    opacity:0;
+    animation: fadeUp 800ms ease forwards;
+  }
+  .beat-line:nth-of-type(1){ animation-delay: 200ms; }
+  .beat-line:nth-of-type(2){ animation-delay: 900ms; }
+
+  #screen-birthday{
+    background:
+      radial-gradient(circle at 30% 20%, var(--blush) 0%, transparent 50%),
+      radial-gradient(circle at 70% 80%, var(--lavender) 0%, transparent 50%),
+      var(--cream);
+  }
+  .birthday-msg{
+    max-width:600px;
+    text-align:left;
+    background:var(--paper);
+    border-radius:22px;
+    padding: clamp(1.8rem, 5vw, 3rem);
+    box-shadow:var(--shadow);
+    margin-bottom:2.4rem;
+  }
+  .birthday-msg p{
+    font-size: clamp(1rem, 2.4vw, 1.12rem);
+    line-height:1.8;
+    margin-bottom:1.1rem;
+    font-family:'DM Sans', sans-serif;
+  }
+  .birthday-msg .closing{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:1.25rem;
+    color:var(--rose-deep);
+    text-align:center;
+    margin-top:1.6rem;
+    line-height:1.6;
+  }
+
+  #screen-final{
+    background:
+      radial-gradient(circle at 50% 30%, var(--blush) 0%, transparent 55%),
+      var(--cream-deep);
+  }
+  .final-i-love-you{
+    font-family:'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 11vw, 5.5rem);
+    color:var(--rose-deep);
+    margin: 1.6rem 0 1rem;
+    opacity:0;
+    animation: revealNum 1100ms ease 800ms forwards;
+  }
+  .final-sub{
+    font-size: clamp(1.15rem, 3vw, 1.4rem);
+    line-height:1.7;
+    color:var(--ink);
+    margin-bottom:2rem;
+    opacity:0;
+    animation: fadeUp 900ms ease 1700ms forwards;
+  }
+  .final-sign{
+    font-family:'Dancing Script', cursive;
+    font-size: clamp(1.5rem, 4vw, 1.9rem);
+    color:var(--rose-deep);
+    opacity:0;
+    animation: fadeUp 900ms ease 2300ms forwards;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:2rem;
+    left:50%;
+    transform: translateX(-50%) translateY(20px);
+    background:var(--rose-deep);
+    color:var(--paper);
+    padding:0.8rem 1.5rem;
+    border-radius:100px;
+    font-size:0.9rem;
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 400ms ease, transform 400ms ease;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  }
+  .toast.show{
+    opacity:1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden-msg-trigger{
+    position:absolute;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  @media (max-width:480px){
+    .reason-nav{ flex-direction:column; align-items:center; }
+    .letter-card{ padding:1.6rem 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="particle-field"></div>
+
+<div class="progress-wrap" id="progressWrap" style="display:none;">
+  <div class="progress-label" id="progressLabel">Reason 1 of 21 ❤️</div>
+  <div class="heart-track" id="heartTrack"></div>
+</div>
+
+<div id="app">
+
+  <!-- 1. OPENING -->
+  <section class="screen active" id="screen-opening">
+    <div class="eyebrow-heart">❤️</div>
+    <h1 class="title-main">Happy Birthday,<br>My Love</h1>
+    <p class="subtitle-script">I made a little something for you...</p>
+    <button class="btn" id="btnOpen">Open Your Birthday Surprise ✨</button>
+  </section>
+
+  <!-- 2. INTRO -->
+  <section class="screen" id="screen-intro">
+    <p class="intro-line" style="animation: fadeUp 800ms ease 200ms forwards;">Before I tell you how much I love you...</p>
+    <p class="intro-line" style="animation: fadeUp 800ms ease 900ms forwards;">I want you to know that these 21 reasons are only a tiny part of everything I feel for you.</p>
+    <p class="intro-final" style="animation: fadeUp 900ms ease 1700ms forwards;">21 reasons.<br>21 little pieces of my heart.<br>And somehow... 21 still isn't enough. ❤️</p>
+    <button class="btn" id="btnStartStory" style="opacity:0; animation: fadeUp 800ms ease 2400ms forwards;">Start Our Little Story →</button>
+  </section>
+
+  <!-- 3. REASONS 1-20 -->
+  <section class="screen" id="screen-reasons">
+    <div class="reason-card" id="reasonCard">
+      <!-- filled by JS -->
+    </div>
+  </section>
+
+  <!-- transition into finale -->
+  <section class="screen" id="screen-finale-intro">
+    <p class="finale-line" style="animation: fadeUp 800ms ease 200ms forwards;">You made it to the last one...</p>
+    <p class="finale-italic" style="animation: fadeUp 900ms ease 1100ms forwards;">But if I'm being honest, I could give you a thousand more reasons.</p>
+    <button class="btn" id="btnGoTo21" style="opacity:0; animation: fadeUp 800ms ease 1900ms forwards;">❤️</button>
+  </section>
+
+  <!-- 5 & 6. REASON 21 + LETTER -->
+  <section class="screen" id="screen-21">
+    <div class="num-21">21</div>
+    <h2 class="finale-title">Because You Are Everything I Ever Asked For ❤️</h2>
+
+    <div class="letter-card">
+      <p class="letter-salutation">My Dearest Love,</p>
+
+      <p>If someone asked me why I love you, I don't think I could ever give just one answer. The truth is, I love you for a thousand different reasons, and every day I discover even more.</p>
+
+      <p>I love you because you are loving, caring, loyal, understanding, patient, calm, intelligent, respectful, and responsible. I love you because you never make me uncomfortable, insecure, or feel less important than anyone else. Instead, you make me feel loved, valued, respected, and cherished every single day.</p>
+
+      <p>I love the way you care for me and always make sure I'm okay. You notice when I'm tired, stressed, upset, or pretending to be okay. You always check on me, comfort me, and make sure I feel safe. The way you take care of me sometimes feels like you care for me even more than I care for myself.</p>
+
+      <p>I love how you appreciate every effort I make, no matter how small. You value my time, my love, my presence, and everything I do for you. You never take me for granted, and that makes me feel incredibly special.</p>
+
+      <p>I love that you always prioritize me. No matter how busy life gets, you still find time for me. You give me attention when I need it and space when I need it. You respect my boundaries, trust me, and allow me to be completely myself.</p>
+
+      <p>I love how loyal you are. You never let another person come between us, and you always protect our relationship. You choose us every single day, and that gives me a sense of security that words can never fully describe.</p>
+
+      <p>I love the way you handle problems. You never let me leave upset without trying to fix things. You communicate, understand, and work through challenges with me because our relationship matters to you.</p>
+
+      <p>I love how deeply you care about my happiness. When I cry, you cry. When I'm hurt, you hurt. When I'm sad, you do everything you can to make me smile again. Your heart is so connected to mine that my pain becomes your pain, and my happiness becomes your happiness.</p>
+
+      <p>I love how you support my dreams and encourage me to become the best version of myself. You believe in me even when I doubt myself, and you remind me that I can achieve anything I set my mind to.</p>
+
+      <p>I love how respectful and kind you are to everyone around you. I admire the way you handle responsibilities, even the smallest ones, with care and maturity. It shows me what an incredible person you truly are.</p>
+
+      <p>And of course, I love how handsome, smart, charming, attractive, hot, and absolutely amazing you are. Every time I see you, I still get butterflies. Your smile makes my day brighter, your voice calms my heart, and your presence makes everything feel better.</p>
+
+      <p>Most importantly, thank you for always making me feel better even when you're not here right now. No matter how far apart we are, your love always finds a way to reach me. A simple text, a phone call, your sweet words, or even just knowing that you're thinking about me is enough to make my heart feel lighter. You have this beautiful way of turning my worst days into better ones without even realizing it.</p>
+
+      <p>Thank you for being my comfort, my peace, my happiness, my safe place, my best friend, and the love of my life.</p>
+
+      <p>If I had to choose again and again, in every lifetime, every universe, and every version of my story, I would still choose you.</p>
+
+      <p>Because you are not just my boyfriend.</p>
+
+      <p class="emphasis">You are my home. ❤️</p>
+
+      <p class="letter-sign">Forever and always yours ❤️</p>
+    </div>
+
+    <div class="finale-cta">
+      <button class="btn" id="btnAfterLetter" style="opacity:0; animation: fadeUp 800ms ease 2900ms forwards;">Keep Reading →</button>
+    </div>
+  </section>
+
+  <!-- 7. AFTER LETTER -->
+  <section class="screen" id="screen-after-letter">
+    <p class="beat-line">And that's only one of the 21 reasons...</p>
+    <p class="beat-line">Because somehow, every day you give me another reason to love you.</p>
+    <button class="btn" id="btnToBirthday" style="opacity:0; animation: fadeUp 800ms ease 1700ms forwards;">❤️</button>
+  </section>
+
+  <!-- 8. FINAL BIRTHDAY MESSAGE -->
+  <section class="screen" id="screen-birthday">
+    <h2 class="title-main" style="font-size:clamp(2rem,6vw,3rem); margin-bottom:2rem;">Happy Birthday, My Love ❤️</h2>
+    <div class="birthday-msg">
+      <p>I am so grateful that you were born. Grateful that out of every possible life, life brought <em>you</em> into mine.</p>
+      <p>You have become one of the most important people in my entire world. You make ordinary days feel special, just by being in them.</p>
+      <p>I hope this new year of your life brings you happiness, success, peace, and everything you deserve — and so much more.</p>
+      <p>I will always support you. I want to keep growing with you, and I want to make so many more memories together.</p>
+      <p>Honestly, 21 reasons could never truly capture everything I love about you. I'll keep discovering new reasons every single day.</p>
+      <p class="closing">Happy Birthday, my love. ❤️<br><br>Here's to you,<br>to me,<br>to us,<br>and to all the memories we haven't made yet.</p>
+    </div>
+    <button class="btn" id="btnToFinal">One Last Thing ❤️</button>
+  </section>
+
+  <!-- 9. FINAL SCREEN -->
+  <section class="screen" id="screen-final">
+    <p class="beat-line" style="animation-delay:200ms;">21 reasons were never going to be enough...</p>
+    <p class="beat-line" style="animation-delay:1200ms;">Because every day, you give me another reason to love you.</p>
+    <div class="final-i-love-you">I LOVE YOU ❤️</div>
+    <p class="final-sub">Today.<br>Tomorrow.<br>And every day after.</p>
+    <p class="final-sign">Forever and always yours ❤️</p>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+
+  /* ======================================================
+     CUSTOMIZE ME: Reasons 1–20
+     Replace the title/text below with the real reasons.
+     Each reason also has a "decor" emoji set used for the
+     little floating accent in the corner of its card.
+  ====================================================== */
+  const REASONS = [
+    { title: "Because You Love Me So Beautifully", text: "The way you love me is so gentle and so real. Every day you show me what it means to be truly loved.", decor: "❤️" },
+    { title: "Because You Care for Me So Deeply", text: "You notice when I'm tired, stressed, or pretending to be okay. You always check on me and make sure I feel safe.", decor: "💗" },
+    { title: "Because You Are So Loyal to Me", text: "You never let anyone come between us. You choose us, every single day, without fail.", decor: "🎀" },
+    { title: "Because You Understand Me Like No One Else", text: "You just get me — my moods, my silences, the things I don't even have to say out loud.", decor: "🫶" },
+    { title: "Because You Are Always Patient With Me", text: "Even on my hardest days, you never rush me. You just stay, gently, until I'm okay again.", decor: "🌷" },
+    { title: "Because Your Calmness Gives Me Peace", text: "Whatever chaos the day brings, being near you slows my heart down. You are my calm.", decor: "🤍" },
+    { title: "Because You Are Intelligent and Wise", text: "The way you think, the way you see the world — it's one of the things I admire most about you.", decor: "✨" },
+    { title: "Because You Always Respect My Boundaries", text: "You never push. You listen, you respect what I need, and you let me be completely myself.", decor: "💕" },
+    { title: "Because You Always Make Sure I'm Comfortable", text: "In every little way, you think of me first — my comfort always seems to matter to you.", decor: "🎀" },
+    { title: "Because You Never Make Me Feel Less Important", text: "You make me feel valued, respected, and cherished every single day, without exception.", decor: "💗" },
+    { title: "Because You Always Make Me a Priority", text: "No matter how busy life gets, you still find time for me. I never have to wonder where I stand.", decor: "🥺❤️" },
+    { title: "Because You Give Me Love, Trust, Time & Space", text: "You give me exactly what I need, when I need it — closeness when I want it, and room to breathe when I don't.", decor: "🫶" },
+    { title: "Because You Respect and Appreciate My Efforts", text: "You notice the little things I do for you, and you never take them for granted.", decor: "🌸" },
+    { title: "Because You Value My Time, Love & Presence", text: "You treat everything I give you — my time, my love, my presence — like it actually matters to you.", decor: "💌" },
+    { title: "Because You Always Make Time for Me", text: "Even on the busiest days, you find a way to show up for me. That means more than you know.", decor: "⏰❤️" },
+    { title: "Because You Never Let Anyone Come Between Us", text: "You protect what we have. Us always comes first, no matter who or what tries to get in the way.", decor: "🫂" },
+    { title: "Because You Never Let Us Sleep With Problems Unsolved", text: "You always try to fix things instead of letting me walk away upset. You never give up on us mid-argument.", decor: "❤️‍🩹" },
+    { title: "Because You Make Me Feel Safe, Happy & at Home", text: "Being with you feels like home — safe, warm, and exactly where I'm supposed to be.", decor: "🏡💗" },
+    { title: "Because You Feel My Pain and Care About My Tears", text: "When I hurt, you hurt too. My tears never go unnoticed with you.", decor: "🥺💞" },
+    { title: "Because You Believe in My Dreams and Our Future", text: "You believe in me even when I doubt myself, and you believe in us, always.", decor: "🌙✨" },
+  ];
+
+  const isPlaceholder = (r) => r.title.startsWith("EDIT ME") || r.text.startsWith("EDIT ME");
+
+  const CORNER_POS = [
+    {top:'-14px', left:'-10px'},
+    {top:'-14px', right:'-10px'},
+    {bottom:'-14px', left:'-10px'},
+    {bottom:'-14px', right:'-10px'},
+  ];
+
+  /* ---------------- screen navigation ---------------- */
+  const screens = {};
+  document.querySelectorAll('.screen').forEach(s => screens[s.id] = s);
+
+  function goTo(id){
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    // restart animations by forcing reflow on children with inline animation
+    const target = screens[id];
+    target.classList.add('active');
+    restartAnimations(target);
+    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+  }
+
+  function restartAnimations(root){
+    root.querySelectorAll('[style*="animation"]').forEach(el => {
+      const anim = el.style.animation;
+      el.style.animation = 'none';
+      // force reflow
+      void el.offsetWidth;
+      el.style.animation = anim;
+    });
+  }
+
+  /* ---------------- progress ---------------- */
+  const progressWrap = document.getElementById('progressWrap');
+  const progressLabel = document.getElementById('progressLabel');
+  const heartTrack = document.getElementById('heartTrack');
+
+  for(let i=0;i<21;i++){
+    const sp = document.createElement('span');
+    sp.textContent = '♡';
+    heartTrack.appendChild(sp);
+  }
+
+  function updateProgress(n){
+    progressLabel.textContent = `Reason ${n} of 21 ❤️`;
+    const hearts = heartTrack.children;
+    for(let i=0;i<hearts.length;i++){
+      if(i < n){ hearts[i].textContent = '❤️'; hearts[i].classList.add('filled'); }
+      else { hearts[i].textContent = '♡'; hearts[i].classList.remove('filled'); }
+    }
+  }
+
+  /* ---------------- reason rendering ---------------- */
+  let currentReason = 0; // 0-indexed into REASONS (0..19) representing reasons 1..20
+  const reasonCard = document.getElementById('reasonCard');
+
+  function renderReason(idx){
+    const r = REASONS[idx];
+    const n = idx + 1;
+    const corner = CORNER_POS[idx % CORNER_POS.length];
+    let cornerStyle = '';
+    Object.entries(corner).forEach(([k,v]) => cornerStyle += `${k}:${v};`);
+
+    reasonCard.innerHTML = `
+      <div class="reason-decor" style="${cornerStyle}">${r.decor}</div>
+      <div class="reason-number">${n}</div>
+      <h3 class="reason-title">${escapeHtml(r.title)}</h3>
+      <p class="reason-text">${escapeHtml(r.text)}</p>
+      ${isPlaceholder(r) ? '<div class="placeholder-tag">placeholder — edit in code</div>' : ''}
+      <div class="reason-nav">
+        ${n > 1 ? '<button class="btn ghost small" id="btnPrevReason">← Back</button>' : ''}
+        <button class="btn small" id="btnNextReason">${n < 20 ? 'Next Reason →' : 'The Last One →'}</button>
+      </div>
+    `;
+
+    reasonCard.style.animation = 'none';
+    void reasonCard.offsetWidth;
+    reasonCard.style.animation = 'cardIn 620ms cubic-bezier(.2,.8,.2,1) both';
+
+    document.getElementById('btnNextReason').addEventListener('click', () => {
+      if(n < 20){
+        currentReason++;
+        updateProgress(currentReason + 1);
+        renderReason(currentReason);
+      } else {
+        showToast('20 / 21 reasons discovered ❤️');
+        goTo('screen-finale-intro');
+      }
+    });
+    const prevBtn = document.getElementById('btnPrevReason');
+    if(prevBtn){
+      prevBtn.addEventListener('click', () => {
+        currentReason--;
+        updateProgress(currentReason + 1);
+        renderReason(currentReason);
+      });
+    }
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  /* ---------------- toast ---------------- */
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  /* ---------------- flow wiring ---------------- */
+  document.getElementById('btnOpen').addEventListener('click', () => {
+    goTo('screen-intro');
+  });
+
+  document.getElementById('btnStartStory').addEventListener('click', () => {
+    progressWrap.style.display = 'flex';
+    currentReason = 0;
+    updateProgress(1);
+    renderReason(0);
+    goTo('screen-reasons');
+  });
+
+  document.getElementById('btnGoTo21').addEventListener('click', () => {
+    progressWrap.style.display = 'none';
+    goTo('screen-21');
+  });
+
+  document.getElementById('btnAfterLetter').addEventListener('click', () => {
+    showToast('21 / 21 reasons discovered ❤️');
+    goTo('screen-after-letter');
+  });
+
+  document.getElementById('btnToBirthday').addEventListener('click', () => {
+    goTo('screen-birthday');
+  });
+
+  document.getElementById('btnToFinal').addEventListener('click', () => {
+    goTo('screen-final');
+  });
+
+  /* ---------------- little interactive surprises ---------------- */
+  const HIDDEN_MESSAGES = ["I love you ❤️", "You're my favorite person.", "Still choosing you. Always."];
+  let msgIdx = 0;
+
+  document.addEventListener('click', (e) => {
+    // clicking heart emojis / eyebrow heart spawns tiny floating hearts
+    if(e.target.classList && (e.target.classList.contains('eyebrow-heart') || e.target.id === 'btnGoTo21')){
+      spawnBurst(e.clientX, e.clientY, '❤️');
+    }
+  });
+
+  // occasional hidden message on triple click of the opening heading
+  const titleMain = document.querySelector('#screen-opening .title-main');
+  let clickCount = 0, clickTimer = null;
+  titleMain.style.cursor = 'pointer';
+  titleMain.addEventListener('click', () => {
+    clickCount++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => clickCount = 0, 600);
+    if(clickCount >= 2){
+      showToast(HIDDEN_MESSAGES[msgIdx % HIDDEN_MESSAGES.length]);
+      msgIdx++;
+      clickCount = 0;
+    }
+  });
+
+  function spawnBurst(x, y, char){
+    for(let i=0;i<6;i++){
+      const el = document.createElement('div');
+      el.textContent = char;
+      el.style.position = 'fixed';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.fontSize = (10 + Math.random()*10) + 'px';
+      el.style.pointerEvents = 'none';
+      el.style.zIndex = 60;
+      el.style.transition = 'transform 900ms ease, opacity 900ms ease';
+      document.body.appendChild(el);
+      requestAnimationFrame(() => {
+        const dx = (Math.random()-0.5) * 120;
+        const dy = -80 - Math.random()*80;
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+        el.style.opacity = '0';
+      });
+      setTimeout(() => el.remove(), 950);
+    }
+  }
+
+  /* ---------------- ambient particle field ---------------- */
+  const field = document.getElementById('particle-field');
+  const PARTICLE_CHARS = ['❤','✦','✧','❀','·'];
+  const PARTICLE_COUNT = window.innerWidth < 600 ? 14 : 24;
+
+  for(let i=0;i<PARTICLE_COUNT;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = PARTICLE_CHARS[Math.floor(Math.random()*PARTICLE_CHARS.length)];
+    const size = 8 + Math.random()*14;
+    p.style.fontSize = size + 'px';
+    p.style.color = Math.random() > 0.5 ? '#c98a83' : '#c9a876';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.bottom = '-5vh';
+    const duration = 14 + Math.random()*16;
+    const delay = Math.random()*18;
+    p.style.setProperty('--drift', (Math.random()*80-40) + 'px');
+    p.style.animationDuration = duration + 's';
+    p.style.animationDelay = delay + 's';
+    field.appendChild(p);
+  }
+
+  /* init */
+  updateProgress(0);
+
+})();
+</script>
+
+</body>
+</html>
